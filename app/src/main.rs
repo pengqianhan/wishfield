@@ -229,7 +229,7 @@ fn system_lang() -> Lang {
     let out = if cfg!(target_os = "macos") {
         std::process::Command::new("defaults").args(["read", "-g", "AppleLanguages"]).output().ok().map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
     } else {
-        std::env::var("LANG").ok()
+        sys_locale::get_locale()
     };
     let zh = out.is_some_and(|s| s.chars().filter(|c| c.is_alphabetic()).take(2).collect::<String>() == "zh");
     if zh { Lang::Zh } else { Lang::En }

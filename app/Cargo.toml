@@ -16,6 +16,9 @@ base64 = "0.22"
 sha2 = "0.10"
 rfd = { version = "0.15", default-features = false, features = ["xdg-portal", "async-std"] }
 
+[target.'cfg(not(target_os = "macos"))'.dependencies]
+sys-locale = "0.3"
+
 [features]
 # 只给自动测试用：从标准输入收指令，能在页面里执行脚本和截图。正式版不带
 remote = ["dep:objc2-web-kit", "dep:objc2-app-kit", "dep:block2"]

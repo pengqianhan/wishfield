@@ -26,6 +26,11 @@
       "minimumSystemVersion": "14.0",
       "signingIdentity": "-"
     },
+    "windows": {
+      "nsis": {
+        "languages": ["SimpChinese", "English"]
+      }
+    },
     "resources": {
       "../NOTICE.md": "NOTICE.md"
     }
