@@ -44,7 +44,7 @@ jobs:
     if: inputs.os == 'all' || inputs.os == 'windows'
     needs: app
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
