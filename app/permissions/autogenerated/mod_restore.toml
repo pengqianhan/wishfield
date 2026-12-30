@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mod-restore"
+description = "Enables the mod_restore command without any pre-configured scope."
+commands.allow = ["mod_restore"]
+
+[[permission]]
+identifier = "deny-mod-restore"
+description = "Denies the mod_restore command without any pre-configured scope."
+commands.deny = ["mod_restore"]

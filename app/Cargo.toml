@@ -1,0 +1,28 @@
+[package]
+name = "ai-game-platform"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["unstable"] }
+serde_json = "1"
+core-kit = { path = "../crates/core" }
+serde = { version = "1", features = ["derive"] }
+base64 = "0.22"
+sha2 = "0.10"
+rfd = { version = "0.15", default-features = false, features = ["xdg-portal", "async-std"] }
+
+[features]
+# 只给自动测试用：从标准输入收指令，能在页面里执行脚本和截图。正式版不带
+remote = ["dep:objc2-web-kit", "dep:objc2-app-kit", "dep:block2"]
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-web-kit = { version = "0.3", optional = true, features = ["WKWebView", "WKSnapshotConfiguration", "block2"] }
+objc2-app-kit = { version = "0.3", optional = true, features = ["NSImage"] }
+objc2-foundation = { version = "0.3", features = ["NSGeometry", "NSData", "NSError", "NSString"] }
+block2 = { version = "0.6", optional = true }

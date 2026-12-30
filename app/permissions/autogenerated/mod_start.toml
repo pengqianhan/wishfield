@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mod-start"
+description = "Enables the mod_start command without any pre-configured scope."
+commands.allow = ["mod_start"]
+
+[[permission]]
+identifier = "deny-mod-start"
+description = "Denies the mod_start command without any pre-configured scope."
+commands.deny = ["mod_start"]

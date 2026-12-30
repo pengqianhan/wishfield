@@ -1,0 +1,8 @@
+target/
+node_modules/
+dist/
+.DS_Store
+*.log
+
+# 旧名字的客户端备份
+backup-*/

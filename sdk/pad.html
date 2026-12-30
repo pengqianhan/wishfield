@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1A1220">
+<title>Wishfield</title>
+<meta name="apple-mobile-web-app-title" content="Wishfield">
+<link rel="icon" href="LOGO_SRC">
+<style>
+  :root {
+    /* 颜色和 ui/style.css 的深色一致；--me 是这个玩家的颜色 */
+    --me: #85778D; --me-ink: #fff; --ink: #1A1220; --raise: #221829; --sunk: #2D2235; --line: #3B2F43; --edge: #85778D; --text: #F5F0F7; --soft: #B5A8BC;
+    --accent: #FFB52E; --accent-ink: #2C1B35;
+    --top: env(safe-area-inset-top, 0px);
+    --right: env(safe-area-inset-right, 0px);
+    --bottom: env(safe-area-inset-bottom, 0px);
+    --left: env(safe-area-inset-left, 0px);
+  }
+  * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    position: fixed; inset: 0; overflow: hidden; overscroll-behavior: none;
+    background: var(--ink); color: var(--text);
+    font-family: -apple-system, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif; font-variant-numeric: tabular-nums;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+    -webkit-text-size-adjust: 100%;
+  }
+  [hidden] { display: none !important; }
+
+  /* 加入页 */
+  #join {
+    position: absolute; inset: 0; overflow: auto;
+    display: flex; flex-direction: column; justify-content: center; gap: 16px;
+    max-width: 420px; margin: 0 auto;
+    padding: calc(24px + var(--top)) 24px calc(24px + var(--bottom));
+  }
+  #join h1 { font-size: 28px; line-height: 36px; font-weight: 700; margin-bottom: 8px; }
+  #brand { display: flex; align-items: center; gap: 8px; font-size: 15px; } #brand b { font-weight: 600; } #brand img { width: 28px; height: 28px; }
+  #join label { font-size: 15px; color: var(--soft); margin-bottom: -8px; }
+  #join input {
+    width: 100%; height: 56px; padding: 0 16px; font: inherit; font-size: 20px;
+    color: var(--text); background: var(--raise); border: 1px solid var(--edge); border-radius: 10px; outline: none;
+    -webkit-user-select: text; user-select: text;
+  }
+  #join input::placeholder { color: var(--soft); }
+  #join input:focus { border-color: #fff; box-shadow: 0 0 0 1px #fff; }
+  #join button {
+    height: 56px; font: inherit; font-size: 20px; font-weight: 600;
+    color: var(--accent-ink); background: var(--accent); border: 0; border-radius: 10px;
+  }
+  #join button:active { opacity: .8; }
+  #notice { font-size: 15px; line-height: 1.5; color: var(--accent); }
+
+  /* 手柄：竖着拿时整体转 90 度，所以锁定了屏幕旋转也能横着玩 */
+  #pad {
+    position: absolute; top: 0; left: 0; transform-origin: 0 0; touch-action: none;
+    display: flex; flex-direction: column; background: var(--ink);
+    padding: var(--top) var(--right) var(--bottom) var(--left);
+  }
+  #pad.turned { padding: var(--right) var(--bottom) var(--left) var(--top); }
+  #bar { display: flex; align-items: center; gap: 12px; height: 48px; padding: 0 16px; flex: none; }
+  #num {
+    min-width: 32px; height: 32px; padding: 0 8px; border-radius: 16px;
+    display: grid; place-items: center; font-weight: 700; background: var(--me); color: var(--me-ink);
+  }
+  #name { font-size: 17px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #status { margin-left: auto; color: var(--soft); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #bar button {
+    position: relative; height: 36px; padding: 0 14px; font: inherit; font-size: 15px; font-weight: 500; color: inherit;
+    background: var(--sunk); border: 0; border-radius: 6px;
+  }
+  #bar button::after { content: ""; position: absolute; inset: -6px -4px; } /* 按偏一点也算 */
+
+  #controls { flex: 1; min-height: 0; display: flex; gap: 12px; padding: 0 12px 12px; }
+  #stick { flex: 1; position: relative; border-radius: 16px; background: var(--sunk); touch-action: none; }
+  #base, #knob { position: absolute; left: 0; top: 0; border-radius: 50%; pointer-events: none; }
+  #base { border: 2px solid var(--edge); }
+  #knob { background: var(--me); }
+  #buttons { flex: 1; display: grid; gap: 12px; }
+  #buttons div {
+    display: grid; place-items: center; border-radius: 16px; touch-action: none;
+    font-size: 30px; font-weight: 700; color: var(--me-ink); background: var(--me);
+  }
+  #buttons div.on { color: var(--ink); background: #fff; }
+
+  /* 右半屏滑动看镜头时，按钮浮在右下角，位置由 placeArc 计算 */
+  #look { flex: 1; position: relative; border-radius: 16px; background: var(--sunk); touch-action: none; }
+  #look #buttons { display: contents; }
+  #look #buttons div { position: absolute; border-radius: 50%; line-height: 1.1; text-align: center; word-break: break-all; }
+  #look #buttons div::before { content: ""; position: absolute; inset: -6px; border-radius: 50%; } /* 按偏一点也算按到 */
+
+  #msg {
+    flex: 1; min-width: 0; height: 34px; padding: 0 14px; border-radius: 6px; line-height: 34px; text-align: center;
+    font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); background: #fff;
+  }
+  /* 有提示时让出名字和延迟的位置；断线时先看连接状态 */
+  #bar.has-msg #name, #bar.has-msg #status, #bar:not(.has-msg) #msg { display: none; }
+  /* 课堂笔记：盖在手柄上面，按手机本来的方向显示 */
+  #notes {
+    --nb-ink: var(--text); --nb-soft: var(--soft); --nb-low: var(--sunk); --nb-raise: var(--raise); --nb-line: var(--line); --nb-mark: var(--accent);
+    position: absolute; inset: 0; z-index: 2; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+    padding: calc(8px + var(--top)) calc(16px + var(--right)) calc(24px + var(--bottom)) calc(16px + var(--left));
+    background: var(--ink); font-size: 17px;
+  }
+  #notes > * { max-width: 760px; margin-inline: auto; }
+  #notesBack { display: block; width: 100%; min-height: 48px; margin-bottom: 16px; font: inherit; font-weight: 600; color: var(--accent-ink); background: var(--accent); border: 0; border-radius: 10px; }
+/*NOTES_CSS*/
+</style>
+</head>
+<body>
+
+<form id="join">
+  <p id="brand"><img src="LOGO_SRC" alt=""><b data-t="brand"></b></p>
+  <h1 data-t="title"></h1>
+  <label for="nameInput" data-t="name"></label>
+  <input id="nameInput" maxlength="8" autocomplete="off" autocorrect="off" enterkeyhint="go" >
+  <button type="submit" data-t="join"></button>
+  <p id="notice" role="status"></p>
+</form>
+
+<div id="pad" hidden>
+  <div id="bar">
+    <span id="num"></span><span id="name"></span>
+    <span id="msg" role="status"></span>
+    <span id="status" role="status"></span>
+    <button id="note" type="button" data-t="note" hidden></button>
+    <button id="full" type="button" data-t="full"></button>
+    <button id="quit" type="button" data-t="rename"></button>
+  </div>
+  <div id="controls">
+    <div id="stick"><div id="base"></div><div id="knob"></div></div>
+    <div id="look" hidden></div>
+    <div id="buttons"></div>
+  </div>
+</div>
+
+<div id="notes" hidden><button id="notesBack" type="button" data-t="noteBack"></button></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const zh = navigator.language.startsWith('zh');
+const T = zh
+  ? { brand: 'Wishfield · 愿野', title: '手机当手柄', name: '你的名字（会显示在屏幕上）', eg: '例如：爸爸', join: '加入', full: '全屏', rename: '改名', other: '这部手机已经在另一个页面加入了，请用那个页面。', crowded: '8 个位置都满了，等有人退出再试。', lost: '连接断开，正在重连…', wait: '等电脑打开游戏…', ok: '已连接', connecting: '正在连接…', note: '笔记', noteBack: '回到手柄', pick: '选一关', prev: '上一页', next: '下一页', show: '看答案', noteFail: '笔记没有打开，再点一次试试' }
+  : { brand: 'Wishfield', title: 'Your phone is the gamepad', name: 'Your name (shown on the big screen)', eg: 'e.g. Dad', join: 'Join', full: 'Full screen', rename: 'Rename', other: 'This phone already joined from another page. Please use that one.', crowded: 'All 8 seats are taken. Try again when someone leaves.', lost: 'Connection lost, reconnecting…', wait: 'Waiting for a game…', ok: 'Connected', connecting: 'Connecting…', note: 'Notes', noteBack: 'Back to controls', pick: 'Pick a level', prev: 'Previous', next: 'Next', show: 'Show the answer', noteFail: 'Could not open the notes. Tap again.' };
+document.documentElement.lang = zh ? 'zh-CN' : 'en';
+for (const el of document.querySelectorAll('[data-t]')) el.textContent = T[el.dataset.t];
+$('nameInput').placeholder = T.eg;
+const pad = $('pad'), stick = $('stick'), base = $('base'), knob = $('knob'), look = $('look'), buttonsEl = $('buttons');
+
+// 手机的身份存在本地，断线重连后还是同一个玩家。
+// 在电脑上测试时，用 /?p=2、/?p=3 可以让多个标签页各当一个玩家。
+const slotKey = 'pad-token' + (new URLSearchParams(location.search).get('p') ?? '');
+let token = localStorage.getItem(slotKey);
+if (!token) {
+  token = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  localStorage.setItem(slotKey, token);
+}
+$('nameInput').value = localStorage.getItem('pad-name') ?? '';
+
+// ---------- 输入状态 ----------
+const input = { x: 0, y: 0, btn: [0, 0, 0, 0], lx: 0, ly: 0 }; // lx、ly：滑动看镜头的累计像素
+let ws = null, playing = false, retryTimer = 0, rtt = 0, gameOpen = true;
+let dirty = false, lastSent = 0; // 摇杆或滑动有变化，还没发
+
+function sendInput(n) {
+  if (ws?.readyState !== 1) return;
+  ws.send(JSON.stringify({ t: 'input', ...input, n }));
+  dirty = false;
+}
+
+// 摇杆和滑动每秒最多发约 60 次；网络堵住时只留最新位置，不排队。按键变化则立刻发送。
+function flush(now) {
+  if (dirty && now - lastSent >= 15 && ws?.bufferedAmount === 0) {
+    lastSent = now;
+    sendInput();
+  }
+  requestAnimationFrame(flush);
+}
+requestAnimationFrame(flush);
+
+// 定时重发当前状态：让电脑知道手机还在线，顺便测延迟。
+setInterval(() => playing && !document.hidden && sendInput(performance.now()), 500);
+
+// ---------- 横竖屏 ----------
+let turned = false;
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  turned = h > w;
+  pad.classList.toggle('turned', turned);
+  pad.style.width = (turned ? h : w) + 'px';
+  pad.style.height = (turned ? w : h) + 'px';
+  pad.style.transform = turned ? `translateX(${w}px) rotate(90deg)` : 'none';
+  resetStick();
+  lookAt = null;
+  placeArc();
+  fitMessage();
+}
+addEventListener('resize', resize);
+const local = (e) => (turned ? [e.clientY, innerWidth - e.clientX] : [e.clientX, e.clientY]);
+
+// ---------- 摇杆：手指按在哪里，哪里就是中心，不用低头找 ----------
+const MAX_RADIUS = 64; // 推满需要滑多远（像素）
+const DEAD = 0.1; // 中心这一小段不算推，防止手抖
+let stickPointer = null, center = [0, 0], radius = MAX_RADIUS;
+
+function drawStick(cx, cy, dx, dy) {
+  const place = (el, r, x, y) => {
+    el.style.width = el.style.height = r * 2 + 'px';
+    el.style.transform = `translate(${x - r}px, ${y - r}px)`;
+  };
+  place(base, radius, cx, cy);
+  place(knob, radius * 0.5, cx + dx, cy + dy);
+}
+
+function resetStick() {
+  stickPointer = null;
+  if (input.x || input.y) dirty = true;
+  input.x = input.y = 0;
+  radius = Math.max(40, Math.min(MAX_RADIUS, Math.min(stick.offsetWidth, stick.offsetHeight) * 0.3));
+  drawStick(stick.offsetWidth / 2, stick.offsetHeight / 2, 0, 0);
+}
+
+function stickPos(e) {
+  const [x, y] = local(e);
+  return [x - stick.offsetLeft, y - stick.offsetTop];
+}
+
+function moveStick(e) {
+  if (e.pointerId !== stickPointer) return;
+  const [px, py] = stickPos(e);
+  let dx = px - center[0], dy = py - center[1];
+  const dist = Math.hypot(dx, dy);
+  if (dist > radius) {
+    // 推过头时底座跟着拇指走，这样往回一推就能立刻掉头
+    const extra = 1 - radius / dist;
+    center = [center[0] + dx * extra, center[1] + dy * extra];
+    dx *= radius / dist; dy *= radius / dist;
+  }
+  drawStick(center[0], center[1], dx, dy);
+
+  const amount = Math.min(1, dist / radius);
+  const strength = amount < DEAD ? 0 : (amount - DEAD) / (1 - DEAD);
+  const x = dist ? Math.round((dx / Math.hypot(dx, dy)) * strength * 100) / 100 : 0;
+  const y = dist ? Math.round((dy / Math.hypot(dx, dy)) * strength * 100) / 100 : 0;
+  if (x !== input.x || y !== input.y) { input.x = x; input.y = y; dirty = true; }
+}
+
+stick.addEventListener('pointerdown', (e) => {
+  if (stickPointer !== null) return;
+  stickPointer = e.pointerId;
+  stick.setPointerCapture(e.pointerId);
+  center = stickPos(e);
+  moveStick(e);
+});
+stick.addEventListener('pointermove', moveStick);
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+  stick.addEventListener(type, (e) => {
+    if (e.pointerId !== stickPointer) return;
+    resetStick();
+    sendInput();
+  });
+}
+
+// ---------- 滑动看镜头：右半屏按钮以外的地方 ----------
+let lookPointer = null, lookAt = null; // 正在滑动的手指和它上次的位置
+
+look.addEventListener('pointerdown', (e) => {
+  if (e.target !== look || lookPointer !== null) return; // 按在按钮上的不算
+  lookPointer = e.pointerId;
+  look.setPointerCapture(e.pointerId);
+  lookAt = local(e);
+});
+look.addEventListener('pointermove', (e) => {
+  if (e.pointerId !== lookPointer) return;
+  const at = local(e);
+  if (lookAt) {
+    input.lx = Math.round((input.lx + at[0] - lookAt[0]) * 10) / 10;
+    input.ly = Math.round((input.ly + at[1] - lookAt[1]) * 10) / 10;
+    dirty = true;
+  }
+  lookAt = at;
+});
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+  look.addEventListener(type, (e) => { if (e.pointerId === lookPointer) lookPointer = null; });
+}
+
+// 按拇指的弧线排按钮：第 0 个最大，在右下角；其余绕着它，从左边排到上边
+const ARC = [[], [], [155], [178, 112], [180, 135, 90]]; // 按钮总数 -> 其余按钮的角度
+function placeArc() {
+  if (look.hidden) return;
+  const k = Math.min(1.2, look.offsetHeight / 285, look.offsetWidth / 285); // 小屏幕上整体缩小
+  const big = 108 * k, small = 78 * k, reach = 122 * k, corner = 10 * k + big / 2;
+  [...buttonsEl.children].forEach((el, i) => {
+    const size = i ? small : big;
+    const angle = ((ARC[buttonsEl.children.length][i - 1] ?? 0) * Math.PI) / 180;
+    const right = corner - (i ? Math.cos(angle) * reach : 0), bottom = corner + (i ? Math.sin(angle) * reach : 0);
+    el.style.width = el.style.height = size + 'px';
+    el.style.right = right - size / 2 + 'px';
+    el.style.bottom = bottom - size / 2 + 'px';
+    // 字太多就分两行，再按宽度定字号
+    const width = [...el.textContent].reduce((sum, c) => sum + (c < '\u0100' ? 0.62 : 1), 0);
+    const line = width > 3.7 ? Math.ceil(width / 2) : width;
+    const font = Math.min(big * 0.28, (size * (line < width ? 0.6 : 0.74)) / line);
+    el.style.fontSize = font + 'px';
+    el.style.padding = `0 ${Math.max(0, (size - font * (line + 0.15)) / 2)}px`;
+  });
+}
+
+// ---------- 按键 ----------
+function setButton(i, value, el) {
+  if (input.btn[i] === value) return;
+  input.btn[i] = value;
+  el.classList.toggle('on', !!value);
+  if (value) navigator.vibrate?.(12);
+  sendInput();
+}
+
+function buildControls({ stick: hasStick, look: hasLook, buttons }) {
+  // 换按键时别打断正按着的摇杆，比如推着摇杆按"开始"
+  input.btn.fill(0);
+  stick.hidden = !hasStick;
+  look.hidden = !hasLook;
+  if (!hasLook) lookPointer = null;
+  (hasLook ? look : $('controls')).append(buttonsEl);
+  buttonsEl.hidden = buttons.length === 0;
+  buttonsEl.style.gridTemplateColumns = buttons.length > 1 ? '1fr 1fr' : '1fr';
+  buttonsEl.replaceChildren(...buttons.map((label, i) => {
+    const el = document.createElement('div');
+    el.textContent = label;
+    if (buttons.length === 3 && i === 2) el.style.gridColumn = '1 / -1';
+    let pointer = null;
+    el.addEventListener('pointerdown', (e) => {
+      if (input.btn[i]) return;
+      pointer = e.pointerId;
+      el.setPointerCapture(e.pointerId);
+      setButton(i, 1, el);
+    });
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+      el.addEventListener(type, (e) => {
+        if (e.pointerId !== pointer) return;
+        pointer = null;
+        setButton(i, 0, el);
+      });
+    }
+    return el;
+  }));
+  placeArc();
+  if (!hasStick || stickPointer === null) resetStick();
+  sendInput();
+}
+
+function releaseAll() {
+  resetStick();
+  lookPointer = null;
+  input.btn.fill(0);
+  for (const el of buttonsEl.children) el.classList.remove('on');
+  sendInput();
+}
+
+// ---------- 连接 ----------
+// 白字在这个颜色上看不清（对比度不到 3.4）就用深色字
+function inkOn(hex) {
+  const [r, g, b] = [1, 3, 5].map((i) => { const x = parseInt(hex.slice(i, i + 2), 16) / 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; });
+  return 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05) >= 3.4 ? '#fff' : '#1A1220';
+}
+let layoutKey = '';
+function connect() {
+  clearTimeout(retryTimer);
+  if (ws) { ws.onopen = ws.onmessage = ws.onclose = null; ws.close(); }
+  const sock = ws = new WebSocket(`ws://${location.host}/pad`);
+  // 手机刚换网络时，连接可能一直卡着不报错，所以自己设个时限。
+  const giveUp = setTimeout(() => sock === ws && sock.readyState === 0 && connect(), 4000);
+
+  sock.onopen = () => {
+    clearTimeout(giveUp);
+    sock.send(JSON.stringify({ t: 'join', token, name: localStorage.getItem('pad-name') ?? '' }));
+  };
+  sock.onmessage = (e) => {
+    const msg = JSON.parse(e.data);
+    if (msg.t === 'you') {
+      $('num').textContent = msg.id;
+      $('name').textContent = msg.name;
+      document.documentElement.style.setProperty('--me', msg.color);
+      document.documentElement.style.setProperty('--me-ink', inkOn(msg.color));
+      sendInput(performance.now());
+    } else if (msg.t === 'layout') {
+      gameOpen = msg.game;
+      setNotes(msg);
+      const key = JSON.stringify([msg.stick, !!msg.look, msg.buttons]);
+      if (key !== layoutKey) { layoutKey = key; buildControls(msg); }
+      showStatus();
+    } else if (msg.t === 'message') {
+      showMessage(msg.text);
+    } else if (msg.t === 'vibrate') {
+      navigator.vibrate?.(msg.ms);
+    } else if (msg.t === 'pong') {
+      const sample = performance.now() - msg.n;
+      rtt = rtt ? rtt * 0.7 + sample * 0.3 : sample;
+      showStatus();
+    }
+  };
+  sock.onclose = (e) => {
+    clearTimeout(giveUp);
+    if (e.code === 4001) return leave(T.other);
+    if (e.code === 4002) return leave(T.crowded);
+    rtt = 0;
+    $('status').textContent = T.lost;
+    showMessage(''); // 让位给上面这句；连上后服务会重发提示
+    // 在后台时不重连，否则会每隔几秒上线又掉线；回到前台时由 visibilitychange 重连。
+    if (playing && !document.hidden) retryTimer = setTimeout(connect, 1000);
+  };
+}
+
+function showStatus() {
+  $('status').textContent = !gameOpen ? T.wait : rtt ? `${Math.round(rtt)} ms` : T.ok;
+}
+
+function showMessage(text) {
+  $('msg').textContent = text;
+  $('bar').classList.toggle('has-msg', !!text);
+  fitMessage();
+}
+function fitMessage() {
+  const el = $('msg');
+  el.style.fontSize = Math.max(12, Math.min(18, (el.clientWidth - 28) / [...el.textContent].length)) + 'px';
+}
+
+function leave(message = '') {
+  closeNotes();
+  playing = false;
+  clearTimeout(retryTimer);
+  if (ws) { ws.onclose = null; ws.close(); ws = null; }
+  pad.hidden = true;
+  $('join').hidden = false;
+  $('notice').textContent = message;
+}
+
+$('join').addEventListener('submit', (e) => {
+  e.preventDefault();
+  localStorage.setItem('pad-name', $('nameInput').value.trim());
+  $('nameInput').blur();
+  $('join').hidden = true;
+  pad.hidden = false;
+  $('status').textContent = T.connecting;
+  playing = true;
+  resize();
+  connect();
+  goFullscreen();
+});
+
+// ---------- 课堂笔记 ----------
+/*NOTES_JS*/
+let lesson = 0, bookView = null; // 游戏正在第几关；翻开的笔记
+function setNotes({ notes, note }) {
+  $('note').hidden = !notes;
+  if (note) lesson = note - 1;
+  if (!notes) { closeNotes(); bookView?.remove(); bookView = null; }
+}
+function closeNotes() { $('notes').hidden = true; }
+$('note').addEventListener('click', async () => {
+  releaseAll(); // 看笔记时角色站着不动
+  try {
+    if (!bookView) {
+      const r = await fetch('/notes.json');
+      if (!r.ok) throw r.status;
+      bookView = noteBook(await r.json(), { ...T, links: true }, lesson);
+      $('notes').append(bookView);
+    } else if (bookView.lesson !== lesson) bookView.open(lesson); // 换了关才跳，同一关接着上次那页
+    bookView.lesson = lesson;
+    $('notes').hidden = false;
+  } catch { showMessage(T.noteFail); }
+});
+$('notesBack').addEventListener('click', closeNotes);
+
+$('quit').addEventListener('click', () => { releaseAll(); leave(); });
+
+// iPhone 的浏览器不支持网页全屏，按钮会自动隐藏。
+const canFull = document.fullscreenEnabled;
+$('full').hidden = !canFull;
+$('full').addEventListener('click', () => (document.fullscreenElement ? document.exitFullscreen() : goFullscreen()));
+function goFullscreen() {
+  if (!canFull || !matchMedia('(pointer: coarse)').matches) return;
+  document.documentElement.requestFullscreen({ navigationUI: 'hide' })
+    .then(() => screen.orientation?.lock?.('landscape'))
+    .catch(() => {});
+}
+
+// 切到别的 App 或锁屏：先松开所有按键；回来时旧连接多半已失效，直接重连。
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (!playing) return;
+  if (document.hidden) { hiddenAt = Date.now(); releaseAll(); }
+  else if (ws?.readyState !== 1 || Date.now() - hiddenAt > 2000) connect();
+});
+
+// 挡住手机浏览器自带的缩放、长按菜单和下拉刷新。
+$('controls').addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
+document.addEventListener('touchmove', (e) => playing && $('notes').hidden && e.preventDefault(), { passive: false });
+document.addEventListener('gesturestart', (e) => e.preventDefault());
+document.addEventListener('contextmenu', (e) => e.preventDefault());
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+# 素材来源
+
+全部来自 [Poly Haven](https://polyhaven.com)，CC0（可自由使用，包括商用）。
+
+- 模型（1K）：desk_lamp_arm_01、adjustable_wrench、combination_wrench、screwdriver、flathead_screwdriver、pliers、measuring_tape_01、alarm_clock_01、vintage_oil_lamp、lightbulb_01、book_encyclopedia_set_01、can_rusted、small_oil_can_01、cross_pein_hammer、wooden_hammer_01、handsaw_wood、rubber_duck_toy、vintage_hand_drill、mantel_clock_01、vintage_pocket_watch、metal_toolbox、wooden_crate_01、cardboard_box_01、spray_paint_bottles、russian_food_cans_01、boombox、vintage_video_camera、Lantern_01、drill_press_01、potted_plant_04、wooden_bookshelf_worn、hanging_industrial_lamp、vintage_grandfather_clock_01
+- 贴图（1K）：wood_table_worn→wood、oak_veneer_01→woodLight、wood_cabinet_worn_long→woodPainted、worn_plaster_wall→plaster、brown_leather→leather、denim_fabric→fabric、knitted_fleece→felt、rusty_metal_02→rust、metal_plate_02→steelDark
+- 环境光照：small_workshop（1K）
+
+第二夜追加（同样来自 Poly Haven，CC0）：
+
+- 模型（1K）：brass_pan_01、brass_pot_01、brass_pot_02、jug_01、pot_enamel_01、lemon、food_apple_01、food_lime_01、yellow_onion、croissant、carrot_cake、wooden_bowl_01、wooden_bowl_02、wooden_spoon、wooden_cutting_board、tea_set_01、multi_cleaner_bottle、electric_stove、vintage_electric_kettle、planter_pot_clay、garden_gnome、watering_can_metal_01、modular_metal_gutter、industrial_pipe_lamp、wicker_basket_01、vintage_flashlight、stationery_supplies
+- 贴图（1K）：clay_roof_tiles_02→roofTile、long_white_tiles→tileWhite

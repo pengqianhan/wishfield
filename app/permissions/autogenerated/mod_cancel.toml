@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mod-cancel"
+description = "Enables the mod_cancel command without any pre-configured scope."
+commands.allow = ["mod_cancel"]
+
+[[permission]]
+identifier = "deny-mod-cancel"
+description = "Denies the mod_cancel command without any pre-configured scope."
+commands.deny = ["mod_cancel"]

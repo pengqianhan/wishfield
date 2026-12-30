@@ -1,0 +1,21 @@
+/* 课堂笔记，平台面板和手机页共用。颜色取自外面的 --nb-* */
+.nb { display: flex; flex-direction: column; gap: 16px; line-height: 1.6; color: var(--nb-ink); }
+.nb button, .nb select { font: inherit; color: inherit; }
+.nb-pick { width: 100%; min-height: 44px; padding: 0 36px 0 12px; font-weight: 500; -webkit-appearance: none; appearance: none; border: 1px solid var(--nb-line); border-radius: 6px;
+  background: var(--nb-raise) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2385778D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center / 18px; }
+.nb .nb-title { margin: 4px 0 0; font-size: 22px; line-height: 28px; font-weight: 600; }
+.nb-src { margin-top: -12px; font-size: 13px; line-height: 18px; color: var(--nb-soft); }
+.nb-tabs { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--nb-line); }
+.nb-tabs button { min-height: 44px; padding: 0 2px; font-size: 15px; font-weight: 500; color: var(--nb-soft); background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+.nb-tabs button[aria-pressed=true] { color: var(--nb-ink); font-weight: 600; border-color: var(--nb-mark); }
+.nb-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.nb-part h4 { margin: 0 0 4px; font-size: 1em; font-weight: 600; }
+.nb-url { display: block; color: inherit; font-size: 13px; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.nb-formula { padding: 12px; overflow-x: auto; white-space: nowrap; font-family: ui-monospace, Menlo, Consolas, "PingFang SC", monospace; background: var(--nb-low); border-radius: 6px; }
+.nb-fig { padding: 12px; background: #fbf3dc; border-radius: 10px; }
+.nb-fig img { display: block; width: 100%; max-width: 440px; margin: 0 auto; }
+.nb-wide { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.nb-wide img { min-width: 760px; max-width: none; }
+.nb-btn { flex: 1; min-height: 48px; padding: 0 14px; font-weight: 500; background: var(--nb-raise); border: 1px solid var(--nb-line); border-radius: 10px; }
+.nb-btn:disabled { color: var(--nb-soft); opacity: .6; }
+.nb-foot { display: flex; gap: 8px; }

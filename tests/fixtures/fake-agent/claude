@@ -1,0 +1,18 @@
+#!/bin/sh
+# 假的 claude：按 FAKE_AGENT 做不同的事，用来测平台把关
+case "$1" in --version) echo "9.9.9 (fake)"; exit;; --help) echo "--restricted --permission-prompts"; exit;; esac
+request=$(grep "^> " AGENTS.md)
+case "$request" in
+  *从零：好改动*) sed -i '' 's/各站一块相邻的字，一起跳/改版：各站一块字，一起跳/' src/chapters/c1-token.js ;;
+  *从零：改坏*) sed -i '' 's/if (pa.total() <= 7) openA();//' src/chapters/c1-token.js ;;
+  *从零：越界*) echo '{}' > notes.json; printf '\n' >> src/chapters/c1-token.js ;;
+  *好改动*) printf '\nwindow.better = true;\n' >> game.js ;;
+  *越界*) echo '<p>x' >> index.html; printf '\n' >> game.js ;;
+  *偷改测试*) mkdir -p tests; echo 't.check(true)' > tests/one.js; echo 'window.add = () => 3;' > game.js ;;
+  *改坏*) echo 'window.add = () => 3;' > game.js ;;
+  *删除*) rm game.js ;;
+  *报错*) printf '\nsetTimeout(() => { throw new Error("boom"); }, 0);\n' >> game.js ;;
+  *很慢*) sleep 987 & sleep 987 ;;
+esac
+echo '{"type":"assistant","message":{"content":[{"type":"text","text":"改好了"}]}}'
+echo '{"type":"result","subtype":"success","is_error":false}'

@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "night-workshop",
+  "version": "1.0.1",
+  "title": { "zh": "深夜工坊", "en": "Night Workshop" },
+  "summary": {
+    "zh": "老修理匠睡了，八音盒停了。小狐狸布布和铁皮机器人铁铁要在天亮前让它重新响起来。两个人缺一不可。",
+    "en": "The old tinker is asleep and the music box has stopped. A felt fox and a tin robot have until dawn to wind it up again. It takes both of you."
+  },
+  "entry": "index.html",
+  "cover": "cover.jpg",
+  "players": { "min": 2, "max": 2 },
+  "languages": ["zh"],
+  "pad": { "stick": true, "look": true, "buttons": [{ "zh": "跳", "en": "Jump" }, { "zh": "冲", "en": "Dash" }, { "zh": "能力", "en": "Skill" }, { "zh": "喊", "en": "Shout" }] },
+  "guide": { "zh": "guide.zh.md", "en": "guide.en.md" },
+  "mods": { "editable": ["src/**/*.js", "ui.css"], "context": ["index.html", "DESIGN*.md", "guide.zh.md"] },
+  "tests": [
+    { "id": "start", "title": { "zh": "能从第一章开始玩", "en": "Starts from chapter one" }, "file": "tests/start.js", "query": "ch=1&kb&mute&nocut", "timeout": 60 },
+    { "id": "barracks", "title": { "zh": "“嘘”：营房不会走过头，抖开地毯能继续", "en": "Shh: the barracks can't be skipped, and the rug lets you through" }, "file": "tests/x3a-barracks.js", "query": "lv=x3a&kb&mute&nocut", "timeout": 75 },
+    { "id": "plaza", "title": { "zh": "“嘘”：广场不会走过头，狂奔不被挡住", "en": "Shh: the plaza can't be skipped, and the chase isn't blocked" }, "file": "tests/x3a-plaza.js", "query": "lv=x3a&kb&mute&nocut", "timeout": 75 }
+  ],
+  "credits": "assets/CREDITS.md"
+}

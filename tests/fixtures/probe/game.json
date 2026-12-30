@@ -1,0 +1,9 @@
+{
+  "schema": 1, "id": "probe", "version": "1.0.0",
+  "title": { "zh": "探针", "en": "Probe" }, "summary": { "zh": "测试用的小游戏", "en": "A tiny game for tests" },
+  "entry": "index.html", "players": { "min": 1, "max": 1 }, "languages": ["zh", "en"],
+  "pad": { "stick": true, "look": false, "buttons": [{ "zh": "跳", "en": "Jump" }] },
+  "guide": { "zh": "guide.zh.md", "en": "guide.en.md" },
+  "mods": { "editable": ["game.js"], "context": [] },
+  "tests": [{ "id": "one", "title": { "zh": "一加一", "en": "One plus one" }, "file": "tests/one.js", "query": "", "timeout": 20 }]
+}
