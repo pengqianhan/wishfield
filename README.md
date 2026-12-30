@@ -10,12 +10,17 @@
 
 ## 下载和安装
 
-需要 Apple 芯片的 Mac，macOS 14 以上。到 [Releases](https://github.com/pengqianhan/wishfield/releases) 下载两个文件：
+到 [Releases](https://github.com/pengqianhan/wishfield/releases) 下载客户端和游戏：
 
-1. `Wishfield-…-macos-arm64.zip`：客户端。解压后把 Wishfield 拖进“应用程序”。
+1. 客户端，选一个：
+   - Mac（Apple 芯片，macOS 14 以上）：`Wishfield-…-macos-arm64.zip`，解压后把 Wishfield 拖进“应用程序”。
+   - Windows（64 位）：`Wishfield-…-windows-x64-setup.exe`，双击安装。
 2. `night-workshop.gamepack`：游戏《深夜工坊》。打开客户端，点“安装游戏”，选这个文件。
 
-客户端还没有 Apple 的签名和公证，第一次打开会被拦下。确认文件是从这里下载的，再到“系统设置 → 隐私与安全性”往下翻，点“仍要打开”，见 [Apple 的说明](https://support.apple.com/zh-cn/102445)。
+客户端还没有签名，第一次打开会被系统拦下。先确认文件是从这里下载的，再放行：
+
+- Mac：到“系统设置 → 隐私与安全性”往下翻，点“仍要打开”，见 [Apple 的说明](https://support.apple.com/zh-cn/102445)。
+- Windows：提示“Windows 已保护你的电脑”时，点“更多信息”，再点“仍要运行”，见[微软的说明](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation)。开了“智能应用控制”的电脑可能会直接拦住。防火墙询问时要选允许，不然手机连不上。
 
 ## 开发
 
@@ -38,7 +43,8 @@ tools/app.sh  # 打 Mac 版到 dist/Wishfield.app
 | 系统 | 情况 |
 |---|---|
 | macOS 14 以上，Apple 芯片 | 实测过，没有签名和公证 |
-| Windows、Linux | 只写好了构建配置（`.github/workflows/build.yml`），还没编译和实测。已知要补：Windows 上窗口被完全盖住时，自动测试可能会停 |
+| Windows，64 位 | 在 GitHub 的 Windows 机器上自动测过安装、打开、游戏自带的测试和卸载（`tests/windows.ps1`）。那台机器没有显卡，还没在普通电脑上用真手机玩过。没有签名。玩的时候不会阻止电脑熄屏 |
+| Linux | 只写好了构建配置（`.github/workflows/build.yml`），还没编译和实测 |
 
 图标原稿在 `design/icon/`，改完跑 `tools/icons.sh`。
 
